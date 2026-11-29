@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planta do prédio mobiliada</title>
+<style>
+:root{--bg:#eef0f3;--fg:#1c2b3f;--card:#fff;--bd:#d5dae1;--nav:#1f3a5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181d;--fg:#e8ecf1;--card:#22262d;--bd:#3a404a;--nav:#2b4a78}}
+:root[data-theme="dark"]{--bg:#16181d;--fg:#e8ecf1;--card:#22262d;--bd:#3a404a;--nav:#2b4a78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Helvetica,Arial,sans-serif}
+header{padding:18px 24px;max-width:1300px;margin:auto}
+h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.75;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 16px 16px;max-width:1300px;margin:auto}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.hd{background:var(--nav);color:#fff;padding:10px 14px}.hd b{font-size:20px;display:block}.hd span{font-size:13px;opacity:.9}
+svg.f{display:block;width:100%;height:auto}
+.b{padding:12px 16px;font-size:14px}.b h3{margin:0 0 10px;font-size:15px}
+.row{display:flex;gap:10px;margin-bottom:8px;align-items:stretch}.row b{flex:0 0 80px;padding:6px 8px;border-radius:4px;font-size:13px}.row div{flex:1;padding:6px 8px;border-radius:4px;font-size:13px}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.lg span{display:flex;gap:8px;align-items:center;font-size:13px}
+.lg svg{width:30px;height:30px;background:#f3efe8;border-radius:4px;flex:none}
+.note{padding:0 24px 20px;max-width:1300px;margin:auto;font-size:12px;opacity:.7}
+</style></head><body>
+<header><h1>Perfumaria – Planta do prédio</h1><p>Estrutura, distribuição dos setores e mobiliário por andar</p></header>
+<div class="grid" id="g"></div>
+<div class="note">Escala aproximada: pavimento de 40 m × 24 m. Mobiliário esquemático, distribuído automaticamente por tipo de ambiente; não substitui o projeto executivo.</div>
+<script>
+const PAL={rec:'#dbe7f7',ti:'#cfe3ee',com:'#dff0d8',prod:'#fde8c8',risk:'#f6d3d1',qa:'#e6dcef',adm:'#fbf0c8',dir:'#f1e0bd',core:'#e4e6e9',apoio:'#efeeea',verde:'#dff0d3'};
+const CORE=[['Escada A',40,60,80,120,'core'],['Elevador',120,60,60,120,'core'],['Banheiros',180,60,100,120,'core'],['Escada B',760,400,80,140,'core']];
+const FL=[
+{n:'TÉRREO',s:'Recepção | Produção | Qualidade',t:1,r:[['Vestiários + barreira sanitária',40,180,240,110,'apoio'],['Sala de espera',40,290,120,110,'rec'],['Reunião visitantes',160,290,120,110,'rec'],['Recepção / hall principal',40,400,240,140,'rec'],['Manipulação e mistura',280,60,150,180,'prod'],['Pesagem',430,60,120,180,'prod'],['Depósito de inflamáveis',550,60,170,70,'risk'],['Almoxarifado de matérias-primas',550,130,170,110,'prod'],['Recebimento e quarentena',720,60,120,180,'prod'],['Maceração e maturação',280,240,180,160,'prod'],['Filtragem e estabilização',460,240,120,160,'prod'],['Envase e rotulagem',580,240,260,160,'prod'],['Laboratório de qualidade',280,400,180,140,'qa'],['Embalagem e paletização',460,400,200,140,'prod'],['Expedição e produto acabado',660,400,100,140,'prod']].concat(CORE)},
+{n:'1º ANDAR',s:'Comercial | TI',r:[['Copa e descanso',40,180,240,120,'apoio'],['TI - suporte',40,300,240,100,'ti'],['Sala de servidores',40,400,240,140,'ti'],['Showroom e amostras',280,60,320,200,'com'],['Reunião com clientes',600,60,240,100,'com'],['Gerente comercial',600,160,240,100,'com'],['Vendas e atendimento',280,300,380,240,'com'],['Treinamento e demonstração',660,300,180,100,'com'],['Arquivo e estoque de amostras',660,400,100,140,'apoio']].concat(CORE)},
+{n:'2º ANDAR',s:'Administrativo | RH',r:[['Copa e refeitório',40,180,240,120,'apoio'],['Sala de treinamento',40,300,240,120,'adm'],['Arquivo e apoio',40,420,240,120,'apoio'],['Administrativo e financeiro',280,60,320,200,'adm'],['Sala do RH',600,60,240,100,'adm'],['Entrevistas e atendimento RH',600,160,240,100,'adm'],['Compras e logística',280,300,380,240,'adm'],['Sala de reunião',660,300,180,100,'adm'],['Almoxarifado de escritório',660,400,100,140,'apoio']].concat(CORE)},
+{n:'3º ANDAR',s:'Diretoria',r:[['Secretaria executiva',40,180,240,120,'dir'],['Copa executiva',40,300,240,120,'apoio'],['Arquivo',40,420,240,120,'apoio'],['Diretor presidente',280,60,200,200,'dir'],['Diretoria 2',480,60,180,100,'dir'],['Diretoria 3',480,160,180,100,'dir'],['Reunião da diretoria',660,60,180,200,'dir'],['Estar e apresentações',280,300,380,240,'dir'],['Terraço',660,300,180,100,'verde'],['Apoio',660,400,100,140,'apoio']].concat(CORE)}];
+const FLOW=['Recebimento e quarentena','Almoxarifado de matérias-primas','Pesagem','Manipulação e mistura','Maceração e maturação','Filtragem e estabilização','Envase e rotulagem','Embalagem e paletização','Expedição e produto acabado'];
+const R=(x,y,w,h,f,s='#6b5a45',r=.06)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width=".05"/>`;
+const C=(x,y,r,f,s='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width=".05"/>`;
+const ch=(x,y)=>C(x+.25,y+.25,.25,'#3b4a5c');
+const desk=(x,y)=>R(x,y,1.4,.7,'#dcae72')+R(x+.45,y+.1,.5,.08,'#222')+ch(x+.45,y+.85);
+const plant=(x,y)=>C(x,y,.4,'#3f8a3a','#2d6a2a')+C(x,y,.2,'#6cbb5a');
+const sofa=(x,y,w)=>R(x,y,w,.9,'#4f6f9a','#34496b',.15)+R(x,y,w,.28,'#3d5a85','#34496b',.1);
+const grid=(X,Z,W,D,iw,id,f)=>{let s='';for(let i=X;i+iw<=X+W+.01;i+=iw+.8)for(let j=Z;j+id<=Z+D+.01;j+=id+.6)s+=f(i,j);return s;};
+const table=(X,Z,W,D)=>{const tw=Math.max(1.5,Math.min(W-1.8,7)),td=Math.max(1,Math.min(D-2.4,2)),tx=X+(W-tw)/2,tz=Z+(D-td)/2;let s=R(tx,tz,tw,td,'#c9a77c','#8a6a3b',.15);for(let i=tx+.2;i+.5<=tx+tw;i+=.8)s+=ch(i,tz-.6)+ch(i,tz+td+.1);return s;};
+const shelves=(X,Z,W,D,c='#9aa7b4')=>{let s='';for(let j=Z+.3;j+.5<=Z+D;j+=1.9)s+=R(X+.3,j,W-.6,.5,c,'#5f6b78',.03);return s;};
+const tanks=(X,Z,W,D,r,c)=>{let s='';for(let i=X+r;i+r<=X+W;i+=2*r+.8)for(let j=Z+r;j+r<=Z+D;j+=2*r+.8)s+=C(i,j,r,c,'#6d7b88')+C(i,j,r*.65,'#eef1f4','#9aa7b4')+`<path d="M${i-r*.4} ${j}H${i+r*.4}M${i} ${j-r*.4}V${j+r*.4}" stroke="#6d7b88" stroke-width=".06"/>`;return s;};
+const pallets=(X,Z,W,D)=>{let s='';for(let i=X+.3;i+1.2<=X+W;i+=1.8)for(let j=Z+.3;j+1<=Z+D;j+=1.8)s+=R(i,j,1.2,1,'#b98f5a','#7b5a30')+R(i+.1,j+.1,1,.8,'#e0c493','#a98a55');return s;};
+const conv=(X,Z,W,D)=>{let s=R(X+.5,Z+D/2-.4,W-1,.8,'#5b6168','#2f343a');for(let k=X+.8;k<X+W-.7;k+=.5)s+=`<path d="M${k} ${Z+D/2-.4}v.8" stroke="#8a9199" stroke-width=".05"/>`;const st=Math.max(3,(W-3)/3);for(let i=X+1.5;i+1.2<=X+W-1;i+=st)s+=R(i,Z+D/2-1.7,1.2,1.2,'#c4cbd2','#6d7b88')+C(i+.6,Z+D/2-1.1,.3,'#e8ecef','#6d7b88')+R(i,Z+D/2+.6,1.2,.9,'#c4cbd2','#6d7b88');return s;};
+function furn(n,X,Z,W,D){const t=r=>r.test(n.toLowerCase()),tp=D>5?1.6:0,Z1=Z+tp,D1=D-tp;let s='';
+if(t(/escada/)){for(let y=Z+1.5;y<Z+D-.1;y+=.4)s+=`<path d="M${X+.3} ${y}H${X+W-.3}" stroke="#7b8794" stroke-width=".05"/>`;s+=`<path d="M${X+W/2} ${Z+D-.4}V${Z+2}" stroke="#34495e" stroke-width=".1" marker-end="url(#ar)"/>`;}
+else if(t(/elevador/))s=R(X+.4,Z+2,W-.8,2.2,'#cfd5dc','#6d7b88')+`<text x="${X+W/2}" y="${Z+3.35}" font-size=".9" text-anchor="middle" fill="#34495e">↑↓</text>`;
+else if(t(/banheiros/)){for(let i=X+.2;i+.9<=X+W;i+=1.1)s+=R(i,Z+1.4,.9,1.2,'#eef3f6','#7f8c98')+`<ellipse cx="${i+.45}" cy="${Z+2.1}" rx=".2" ry=".3" fill="#fff" stroke="#7f8c98" stroke-width=".04"/>`;s+=R(X+.2,Z+D-.9,W-.4,.5,'#fff','#7f8c98');}
+else if(t(/pesagem/)){for(let j=Z1+.2;j+.8<=Z+D;j+=2.2)s+=R(X+.4,j,W-.8,.8,'#f2f2f2','#8c98a4')+R(X+W/2-.25,j+.15,.5,.5,'#333','#000');}
+else if(t(/mistura/))s=tanks(X,Z1,W,D1,.9,'#cfd5dc');
+else if(t(/macera/))s=tanks(X,Z1,W,D1,1,'#dde3e8');
+else if(t(/filtragem/))s=tanks(X,Z1,W,D1,.6,'#b8d2ec');
+else if(t(/envase/))s=conv(X,Z1,W,D1);
+else if(t(/embalagem|expedi|recebimento/))s=pallets(X,Z1,W,D1);
+else if(t(/inflam/)){for(const j of [Z+.3,Z+D-.9])for(let i=X+.3;i+1.2<=X+W;i+=1.4)s+=R(i,j,1.2,.6,'#d98a85','#a04a45');}
+else if(t(/almoxarifado de mat/))s=shelves(X,Z1,W,D1,'#6f93c4');
+else if(t(/laborat/))s=R(X+.2,Z+D-.9,W-.4,.7,'#fff','#8c98a4')+R(X+W/2-1,Z1+D1/2-.4,2,.8,'#fff','#8c98a4')+R(X+W-1.4,Z1,1.2,.8,'#cfe6f2','#7aa5bd')+C(X+W/2-.4,Z1+D1/2,.15,'#b9a3d6')+C(X+W/2+.4,Z1+D1/2,.15,'#9fd0a8');
+else if(t(/vesti/))s=R(X+.2,Z+D-.7,W-.4,.5,'#8a9bad','#55657a')+R(X+W*.2,Z+D/2,W*.6,.4,'#c9a77c');
+else if(t(/servidores/)){for(let j=Z1+.2;j+1<=Z+D;j+=2.2)for(let i=X+.4;i+.6<=X+W;i+=.7)s+=R(i,j,.6,1,'#2c2f36','#111',.03)+R(i+.1,j+.1,.4,.08,'#4cd964','#4cd964');}
+else if(t(/arquivo|estoque|almoxarifado|apoio/))s=shelves(X,Z1,W,D1);
+else if(t(/ti - suporte|administrativo|compras|vendas/))s=grid(X+.3,Z1,W-.6,D1,1.4,1.4,desk);
+else if(t(/recep/))s=R(X+W/2-3,Z+D/2-1,6,3,'#c9ced3','#9aa0a6',.1)+R(X+W/2-1.5,Z+1.8,3,.8,'#c9a77c','#8a6a3b')+ch(X+W/2-.25,Z+2.8)+sofa(X+.4,Z+D-1.3,2.4)+sofa(X+W-2.8,Z+D-1.3,2.4)+plant(X+W/2,Z+D-.7);
+else if(t(/espera/))s=sofa(X+.3,Z1,Math.min(W-.6,3))+sofa(X+.3,Z+D-1.2,Math.min(W-.6,3))+R(X+W/2-.6,Z1+D1/2-.4,1.2,.8,'#c9a77c','#8a6a3b')+plant(X+W-.5,Z+D-.5);
+else if(t(/estar/))s=R(X+W/2-3,Z+D/2-2,6,4,'#c9ced3','#9aa0a6',.1)+sofa(X+.5,Z1+.2,3)+sofa(X+W-3.5,Z1+.2,3)+sofa(X+.5,Z+D-1.4,3)+R(X+W/2-1,Z+D/2-.5,2,1,'#c9a77c','#8a6a3b')+plant(X+W-.6,Z+D-.6);
+else if(t(/secretaria/))s=desk(X+1,Z1+.2)+sofa(X+W-3.2,Z+D-1.2,2.6)+plant(X+W-.6,Z1+.5);
+else if(t(/reuni|treinamento|demonstra/))s=table(X,Z1,W,D1);
+else if(t(/copa|refeit/))s=R(X+.2,Z1,W-.4,.6,'#fff','#8c98a4')+grid(X+.5,Z1+1,W-1,D1-1,1.4,2,(i,j)=>ch(i+.45,j)+R(i,j+.55,1.4,.8,'#c9a77c','#8a6a3b')+ch(i+.45,j+1.45));
+else if(t(/showroom/))s=R(X+.2,Z1,W-.4,.4,'#f0f0f0','#999')+grid(X+1,Z1+1,W-2,D1-1.2,.9,.9,(i,j)=>R(i,j,.9,.9,'#fff','#aaa')+C(i+.45,j+.45,.25,'#e3c9f0','#9673a6'));
+else if(t(/gerente|diretor|presidente|sala do rh|entrevistas/)){const dx=X+W/2-.7,dz=Z1+D1/2-.2;s=R(dx,dz,1.4,.7,'#a77a4b','#6b4a28')+ch(dx+.45,dz+.85)+ch(dx+.1,dz-.6)+ch(dx+.8,dz-.6)+R(X+.1,Z+D-.6,Math.min(W-.2,2.4),.5,'#a77a4b','#6b4a28')+plant(X+W-.5,Z+D-.5);}
+else if(t(/terra/)){for(let i=X+.5;i<X+W;i+=1.6)s+=plant(i,Z+D-.5);for(let i=X+1;i+.7<=X+W;i+=2.6)s+=R(i,Z1+.8,.7,1.8,'#e0c493','#a98a55');}
+return s;}
+const win=(x,y,v)=>v?R(x-.15,y,.3,2.4,'#9fd3f0','#4d8fb5',.02):R(x,y-.15,2.4,.3,'#9fd3f0','#4d8fb5',.02);
+function svg(f){const rs=f.r;let s=`<svg class="f" viewBox="-3 -3 46 32"><defs><pattern id="t" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#e4ded2" stroke-width=".03"/></pattern><marker id="ar" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><path d="M0 0L4 2L0 4z" fill="#34495e"/></marker><marker id="af" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><path d="M0 0L4 2L0 4z" fill="#c62828"/></marker></defs><rect x="-3" y="-3" width="46" height="32" fill="#f3efe8"/><rect width="40" height="24" fill="url(#t)"/>`;
+const ctr={};
+rs.forEach(([n,px,py,pw,ph,k])=>{const x=(px-40)/20,y=(py-60)/20,w=pw/20,h=ph/20;ctr[n]=[x+w/2,y+h/2];
+ s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAL[k]}" stroke="#33414f" stroke-width=".16"/>`+furn(n,x+.2,y+.2,w-.4,h-.4);
+ const fs=w<6?.62:.8,mc=Math.max(6,Math.floor(w/(fs*.52))),L=[];let c='';n.split(' ').forEach(q=>{if((c+' '+q).trim().length>mc&&c){L.push(c);c=q}else c=(c+' '+q).trim()});L.push(c);
+ s+=L.map((q,i)=>`<text x="${x+w/2}" y="${y+.9+i*fs*1.15}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f3a5f" stroke="#fff" stroke-width=".22" paint-order="stroke" stroke-linejoin="round">${q}</text>`).join('');});
+if(f.t){for(let i=0;i<FLOW.length-1;i++){const a=ctr[FLOW[i]],b=ctr[FLOW[i+1]];s+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#c62828" stroke-width=".2" opacity=".85" marker-end="url(#af)"/>`;}
+ s+=R(40.2,2,2.8,5,'#fde8c8','#d79b00',.05)+`<text x="41.6" y="7.9" font-size=".6" text-anchor="middle" fill="#8a5a00">Doca recebimento</text>`+R(32,24.2,5,2.6,'#fde8c8','#d79b00',.05)+`<text x="34.5" y="27.6" font-size=".6" text-anchor="middle" fill="#8a5a00">Doca expedição</text>`+`<path d="M4 26V24.6" stroke="#1f3a5f" stroke-width=".25" marker-end="url(#ar)"/><text x="4" y="27.4" font-size=".7" font-weight="700" text-anchor="middle" fill="#1f3a5f">Entrada principal</text>`;}
+s+=`<rect width="40" height="24" fill="none" stroke="#26313d" stroke-width=".4"/>`;
+for(let x=2;x+2.4<=38;x+=4.5){s+=win(x,0);if(!f.t||x>6)s+=win(x,24);}
+for(let y=2;y+2.4<=22;y+=4.5)s+=win(0,y,1)+win(40,y,1);
+if(f.t)s+=R(2.2,23.8,2.4,.4,'#fff','#26313d',.02);
+return s+'</svg>';}
+const g=document.getElementById('g');
+FL.forEach(f=>{g.insertAdjacentHTML('beforeend',`<div class="card"><div class="hd"><b>${f.n}</b><span>${f.s}</span></div>${svg(f)}</div>`);});
+const dep=[['Térreo','#e9e6df','Recepção · Produção · Qualidade · Docas'],['1º Andar','#dff0d8','Comercial · TI e servidores'],['2º Andar','#fbf0c8','Administrativo · RH'],['3º Andar','#f1e0bd','Diretoria · Terraço']];
+const Lg=[['Mesa de trabalho',R(.2,.4,1.6,.8,'#dcae72')+ch(.75,1.2)],['Plantas',plant(1,1)],['Tanques',C(1,1,.8,'#cfd5dc','#6d7b88')+C(1,1,.5,'#eef1f4','#9aa7b4')],['Servidores',R(.5,.3,1,1.4,'#2c2f36','#111')+R(.65,.5,.7,.1,'#4cd964')],['Estantes',R(.2,.7,1.6,.6,'#9aa7b4','#5f6b78')],['Paletes',R(.2,.4,1.6,1.2,'#b98f5a','#7b5a30')+R(.35,.55,1.3,.9,'#e0c493','#a98a55')],['Sofá',sofa(.2,.5,1.6)],['Elevador',R(.3,.3,1.4,1.4,'#cfd5dc','#6d7b88')+`<text x="1" y="1.3" font-size=".8" text-anchor="middle">↑↓</text>`],['Escada',`<path d="M.3 .5H1.7M.3 .9H1.7M.3 1.3H1.7M.3 1.7H1.7" stroke="#7b8794" stroke-width=".1"/>`],['Parede',`<rect x=".2" y=".8" width="1.6" height=".4" fill="#33414f"/>`],['Janela',`<rect x=".2" y=".8" width="1.6" height=".4" fill="#9fd3f0" stroke="#4d8fb5" stroke-width=".05"/>`],['Fluxo da produção',`<path d="M.2 1H1.6" stroke="#c62828" stroke-width=".2" marker-end="url(#af)"/>`]];
+g.insertAdjacentHTML('beforeend',`<div class="card"><div class="hd"><b>DEPARTAMENTOS POR ANDAR</b></div><div class="b">${dep.map(d=>`<div class="row"><b style="background:${d[1]};color:#1c2b3f">${d[0]}</b><div style="background:${d[1]};color:#1c2b3f">${d[2]}</div></div>`).join('')}</div></div><div class="card"><div class="hd"><b>LEGENDA</b></div><div class="b lg">${Lg.map(l=>`<span><svg viewBox="0 0 2 2">${l[1]}</svg>${l[0]}</span>`).join('')}</div></div>`);
+</script></body></html>
